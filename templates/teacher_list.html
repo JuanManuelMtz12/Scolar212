@@ -1,0 +1,38 @@
+{% extends 'base.html' %}
+{% block title %}Docentes adscritos a {{ program }}{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Docentes adscritos a <em>{{ program }}</em></h1>
+    <a href="{{ url_for('assign_teachers', pid=request.view_args.pid) }}"
+       class="btn btn-primary">
+      + Asignar nuevos
+    </a>
+  </div>
+
+  <div class="table-responsive">
+    <table class="table table-striped" id="assignedTable">
+      <thead>
+        <tr><th>Nombre</th><th style="width:1%">Acción</th></tr>
+      </thead>
+      <tbody>
+      {% for t in teachers %}
+        <tr>
+          <td>{{ t.name }}</td>
+          <td>
+            <form method="post"
+                  action="{{ url_for('delete_teacher_program', pid=request.view_args.pid, tid=t.id) }}"
+                  style="display:inline">
+              <button class="btn btn-sm btn-danger">Quitar</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}
+        <tr><td colspan="2" class="text-center text-muted">Aún no hay docentes asignados.</td></tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

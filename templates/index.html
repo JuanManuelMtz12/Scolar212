@@ -1,0 +1,30 @@
+{% extends 'base.html' %}
+{% block content %}
+<h1>Horarios</h1>
+<table class="table table-striped">
+  <thead>
+    <tr>
+      <th>Profesor</th><th>Materia</th><th>Grupo</th>
+      <th>Día</th><th>Inicio</th><th>Fin</th><th>Acciones</th>
+    </tr>
+  </thead>
+  <tbody>
+    {% for s in schedules %}
+    <tr>
+      <td>{{ s.teacher }}</td>
+      <td>{{ s.subject }}</td>
+      <td>{{ s.group_name }}</td>
+      <td>{{ s.day }}</td>
+      <td>{{ s.start_time }}</td>
+      <td>{{ s.end_time }}</td>
+      <td>
+        <a href="{{ url_for('edit_schedule', id=s.id) }}" class="btn btn-sm btn-warning">Editar</a>
+        <form action="{{ url_for('delete_schedule', id=s.id) }}" method="post" class="d-inline">
+          <button class="btn btn-sm btn-danger">Borrar</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

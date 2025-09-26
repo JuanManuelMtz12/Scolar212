@@ -1,0 +1,321 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block title %}Calendario → {{ program.name }}{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h2 class="mb-0 fs-3">Calendario → {{ program.name }}</h2>
+    <div class="btn-group">
+      <a href="{{ url_for('assignment_form', pid=program.id) }}" class="btn btn-primary">
+        <i class="bi bi-plus-circle-fill me-1"></i> Nueva Asignación
+      </a>
+      <button type="button" class="btn btn-success" data-bs-toggle="modal" data-bs-target="#assignCycleModal">
+        <i class="bi bi-calendar-check-fill me-1"></i> Asignar Ciclo Activo
+      </button>
+      <button type="button" class="btn btn-outline-secondary" data-bs-toggle="modal" data-bs-target="#filterModal">
+        <i class="bi bi-filter me-1"></i> Filtrar
+      </button>
+      <div class="btn-group">
+        <button type="button" class="btn btn-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+          <i class="bi bi-file-earmark-arrow-down-fill me-1"></i> Generar Reportes
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+          {% if report_endpoint and selected_cycle_id and selected_cycle_id.isdigit() %}
+            <li><h6 class="dropdown-header">Reportes de Horario</h6></li>
+            <li>
+              <a class="dropdown-item" href="{{ url_for('generar_reporte_unificado', pid=program.id, school_cycle_id=selected_cycle_id) }}" target="_blank">
+                <i class="bi bi-file-earmark-pdf-fill me-2"></i>{{ report_name }}
+              </a>
+            </li>
+            <li><hr class="dropdown-divider"></li>
+            <li><h6 class="dropdown-header">Reportes de Oficios</h6></li>
+            
+            {# --- INICIO DE LA CORRECCIÓN DEL BOTÓN GENERAL --- #}
+            {# Se cambió 'school_cycle_id' por 'cycle_id' para que coincida con la función de Flask #}
+            {# NOTA: Ambas rutas apuntan a la misma función que genera PDF. Necesitarás una nueva ruta/función si quieres un reporte en Word. #}
+            <li><a class="dropdown-item" href="{{ url_for('download_all_oficios_by_program', pid=program.id, cycle_id=selected_cycle_id) }}"><i class="bi bi-file-word-fill me-2"></i>Descargar Oficios (General)</a></li>
+            {# --- FIN DE LA CORRECCIÓN DEL BOTÓN GENERAL --- #}
+
+          {% else %}
+            <li><h6 class="dropdown-header">Reportes</h6></li>
+            <li><p class="dropdown-item text-muted small fst-italic">Selecciona un ciclo para generar reportes.</p></li>
+          {% endif %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0 table-responsive">
+      <table class="table table-lg table-bordered table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Ciclo Escolar</th>
+            <th>Grupo</th>
+            <th>Maestro</th>
+            <th>Materia</th>
+            <th>Clave</th>
+            {% for d in days %}<th class="text-center">{{ d }}</th>{% endfor %}
+            <th class="text-center">Horas Totales</th>
+            <th class="text-center">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for row in rows %}
+          <tr>
+            <td>
+              {% if row.school_cycle_name %}
+                <span class="badge bg-secondary-subtle text-secondary-emphasis rounded-pill">{{ row.school_cycle_name }}</span>
+              {% else %}
+                <span class="badge bg-warning-subtle text-warning-emphasis rounded-pill">No Asignado</span>
+              {% endif %}
+            </td>
+            <td>{{ row.group }}</td>
+            <td>{{ row.teacher }}</td>
+            <td>{{ row.subject }}</td>
+            <td>{{ row.subject_key }}</td>
+            {% for d in days %}
+            <td class="text-center {% if row.conflict[d] %}table-danger{% endif %}">
+              {% if row.times[d] %}{{ row.times[d][0].start }}–{{ row.times[d][0].end }}{% else %}—{% endif %}
+            </td>
+            {% endfor %}
+            <td class="text-center">{{ row.total_hours }}</td>
+            <td class="text-center">
+              <div class="btn-group" role="group">
+                <button type="button" class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editModal-{{ row.grp_id }}-{{ row.teacher_id }}-{{ row.subject_id }}" title="Editar Asignación"><i class="bi bi-pencil-fill"></i></button>
+                <button type="button" class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" data-sched-ids="{{ row.all_ids|join(',') }}" data-sched-name="{{ row.subject }} ({{ row.group }})" title="Eliminar Asignación"><i class="bi bi-trash-fill"></i></button>
+                
+                {# --- INICIO DE LA CORRECCIÓN DEL BOTÓN DE OFICIO INDIVIDUAL --- #}
+                {# Se usa 'row.school_cycle_id' que pertenece a cada fila, en lugar de 'selected_cycle_id' que es del filtro general. #}
+                {% if row.school_cycle_id and oficio_endpoint %}
+                  <a href="{{ url_for(oficio_endpoint, pid=program.id, tid=row.teacher_id, school_cycle_id=row.school_cycle_id) }}" class="btn btn-info btn-sm text-white" title="Descargar Oficio del Docente" target="_blank">
+                    <i class="bi bi-file-earmark-person-fill"></i>
+                  </a>
+                {% else %}
+                  {# El botón se deshabilita si la fila no tiene un ciclo asignado #}
+                  <button type="button" class="btn btn-info btn-sm text-white disabled" title="Esta asignación no tiene un ciclo escolar definido">
+                    <i class="bi bi-file-earmark-person-fill"></i>
+                  </button>
+                {% endif %}
+                {# --- FIN DE LA CORRECCIÓN DEL BOTÓN DE OFICIO INDIVIDUAL --- #}
+              </div>
+            </td>
+          </tr>
+          {% else %}
+          <tr>
+            <td colspan="{{ 8 + days|length }}" class="text-center text-muted fst-italic py-3">No hay asignaciones que coincidan con los filtros seleccionados.</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modales (sin cambios) -->
+<div class="modal fade" id="filterModal" tabindex="-1" aria-labelledby="filterModalLabel" aria-hidden="true">
+  <div class="modal-dialog">
+    <form method="get" class="modal-content">
+      <div class="modal-header">
+        <h5 class="modal-title" id="filterModalLabel"><i class="bi bi-funnel me-2"></i>Filtrar Asignaciones</h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+      </div>
+      <div class="modal-body">
+        <div class="mb-3">
+          <label for="cycle_id_filter" class="form-label"><strong>Ciclo Escolar</strong></label>
+          <select id="cycle_id_filter" name="cycle_id" class="form-select">
+            <option value="all" {% if selected_cycle_id == 'all' %}selected{% endif %}>Todos los Ciclos</option>
+            <option value="unassigned" {% if selected_cycle_id == 'unassigned' %}selected{% endif %}>Sin Asignar</option>
+            <option disabled>---</option>
+            {% for cycle in school_cycles %}
+            <option value="{{ cycle.id }}" {% if selected_cycle_id|string == cycle.id|string %}selected{% endif %}>
+              {{ cycle.name }} {% if active_cycle and cycle.id == active_cycle.id %}(Activo){% endif %}
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="gid_filter" class="form-label"><strong>Grupo</strong></label>
+          <select id="gid_filter" name="gid" class="form-select">
+            <option value="all" {% if selected_gid == 'all' %}selected{% endif %}>Todos los grupos</option>
+            {% for g in groups %}<option value="{{ g.id }}" {% if selected_gid|string == g.id|string %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="tid_filter" class="form-label"><strong>Maestro</strong></label>
+          <select id="tid_filter" name="tid" class="form-select">
+            <option value="all" {% if selected_tid == 'all' %}selected{% endif %}>Todos los maestros</option>
+            {% for t in teachers %}<option value="{{ t.id }}" {% if selected_tid|string == t.id|string %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label for="sid_filter" class="form-label"><strong>Materia</strong></label>
+          <select id="sid_filter" name="sid" class="form-select">
+            <option value="all" {% if selected_sid == 'all' %}selected{% endif %}>Todas las materias</option>
+            {% for s in subjects %}<option value="{{ s.id }}" {% if selected_sid|string == s.id|string %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <a href="{{ url_for('calendar', pid=program.id) }}" class="btn btn-outline-secondary"><i class="bi bi-eraser-fill me-1"></i> Limpiar Filtros</a>
+        <button type="submit" class="btn btn-primary"><i class="bi bi-check-lg me-1"></i> Aplicar Filtros</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="modal fade" id="assignCycleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('assign_active_cycle', pid=program.id) }}">
+        <div class="modal-header bg-success text-white">
+          <h5 class="modal-title"><i class="bi bi-calendar-check-fill me-2"></i>Confirmar Asignación de Ciclo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          {% if active_cycle %}
+            <p>
+              Estás a punto de asignar el ciclo escolar activo para <strong>{{ program.type }}</strong>:
+            </p>
+            <p class="text-center fs-5">
+              <strong>“{{ active_cycle.name }}”</strong>
+            </p>
+            <p class="text-danger small mt-3">Esta acción es masiva y no se puede deshacer individualmente.</p>
+          {% else %}
+            <div class="alert alert-danger">
+              <strong>Atención:</strong> No hay ningún ciclo escolar marcado como activo para este tipo de programa ({{ program.type }}). Esta operación no tendrá efecto.
+            </div>
+          {% endif %}
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success" {% if not active_cycle %}disabled{% endif %}>
+            <i class="bi bi-check-circle-fill me-1"></i> Sí, Asignar
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% for row in rows %}
+<div class="modal fade" id="editModal-{{ row.grp_id }}-{{ row.teacher_id }}-{{ row.subject_id }}">
+  <div class="modal-dialog modal-dialog-centered modal-lg">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('update_schedule', pid=program.id, gid=selected_gid, tid=selected_tid, sid=selected_sid) }}">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-pencil-square me-2"></i>Editar Asignación Completa</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="original_teacher_id" value="{{ row.teacher_id }}">
+          <input type="hidden" name="original_subject_id" value="{{ row.subject_id }}">
+          <input type="hidden" name="original_group_id" value="{{ row.grp_id }}">
+          <div class="row">
+            <div class="col-md-4 mb-3">
+              <label for="cycle_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-label"><strong>Ciclo Escolar</strong></label>
+              <select name="cycle_id" id="cycle_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-select">
+                <option value="" {% if not row.school_cycle_id %}selected{% endif %}>Sin Asignar</option>
+                {% for cycle in school_cycles %}
+                  <option value="{{ cycle.id }}" {% if cycle.id == row.school_cycle_id %}selected{% endif %}>
+                    {{ cycle.name }}
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="teacher_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-label"><strong>Docente</strong></label>
+              <select name="teacher_id" id="teacher_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-select">
+                {% for t in teachers %}<option value="{{ t.id }}" {% if t.id == row.teacher_id %}selected{% endif %}>{{ t.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="subject_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-label"><strong>Materia</strong></label>
+              <select name="subject_id" id="subject_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-select">
+                {% for s in subjects %}<option value="{{ s.id }}" {% if s.id == row.subject_id %}selected{% endif %}>{{ s.name }}</option>{% endfor %}
+              </select>
+            </div>
+            <div class="col-md-4 mb-3">
+              <label for="group_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-label"><strong>Grupo</strong></label>
+              <select name="group_id" id="group_id-{{ row.grp_id }}-{{ row.teacher_id }}" class="form-select">
+                {% for g in groups %}<option value="{{ g.id }}" {% if g.id == row.grp_id %}selected{% endif %}>{{ g.name }}</option>{% endfor %}
+              </select>
+            </div>
+          </div>
+          <hr>
+          <div class="row g-3">
+            {% for d in days %}
+              {% set slot = row.times[d][0] if row.times[d] else {'start':'','end':''} %}
+              <div class="col-md-4">
+                <label class="form-label"><strong>{{ d }}</strong></label>
+                <div class="input-group">
+                  <span class="input-group-text">De</span>
+                  <input name="start_{{ d }}" type="number" min="7" max="21" class="form-control" value="{{ slot.start[:2] if slot.start else '' }}">
+                  <span class="input-group-text">a</span>
+                  <input name="end_{{ d }}" type="number" min="8" max="22" class="form-control" value="{{ slot.end[:2] if slot.end else '' }}">
+                </div>
+              </div>
+            {% endfor %}
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-save-fill me-1"></i> Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('delete_schedule_group', pid=program.id, gid=selected_gid) }}" id="deleteScheduleForm">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="sched_ids" id="schedIdsToDelete" value="">
+          <p>¿Estás seguro de que quieres eliminar esta asignación completa?</p>
+          <p class="text-center mt-3"><strong class="fs-5" id="schedNameToDelete"></strong></p>
+          <p class="text-danger mt-3"><small>Esta acción no se puede deshacer.</small></p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill me-1"></i> Sí, Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+    if (confirmDeleteModal) {
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const schedIds = button.getAttribute('data-sched-ids');
+            const schedName = button.getAttribute('data-sched-name');
+
+            const schedNameSpan = confirmDeleteModal.querySelector('#schedNameToDelete');
+            const schedIdsInput = confirmDeleteModal.querySelector('#schedIdsToDelete');
+            
+            schedNameSpan.textContent = `“${schedName}”`;
+            schedIdsInput.value = schedIds;
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,178 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block title %}Listado de Grupos{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><i class="bi bi-collection-fill me-2"></i>Grupos</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addGroupModal">
+      <i class="bi bi-plus-circle-fill me-1"></i> Nuevo Grupo
+    </button>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+      <div class="input-group">
+        <span class="input-group-text"><i class="bi bi-search"></i></span>
+        <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar grupo...">
+      </div>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+      {% if q %}
+      <a href="{{ url_for('groups') }}" class="btn btn-outline-danger" title="Limpiar búsqueda"><i class="bi bi-x-lg"></i></a>
+      {% endif %}
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Nombre del Grupo</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for g in items %}
+          <tr>
+            <td><strong>{{ g.name }}</strong></td>
+            <td class="text-end">
+              <div class="btn-group" role="group">
+                <button class="btn btn-warning btn-sm" data-bs-toggle="modal" data-bs-target="#editGroupModal{{ g.id }}" title="Editar">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal" 
+                        data-group-id="{{ g.id }}" data-group-name="{{ g.name }}" title="Eliminar">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2" class="text-center text-muted fst-italic py-3">
+              {% if q %} No se encontraron grupos para la búsqueda "{{ q }}". {% else %} No hay grupos registrados. {% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if pages > 1 %}
+  <nav aria-label="Paginación de grupos" class="mt-4">
+    <ul class="pagination justify-content-center">
+      <li class="page-item {% if page == 1 %}disabled{% endif %}"><a class="page-link" href="{{ url_for('groups', page=page-1, q=q) }}">&laquo;</a></li>
+      {% for p in range(1, pages + 1) %}
+      <li class="page-item {% if p == page %}active{% endif %}"><a class="page-link" href="{{ url_for('groups', page=p, q=q) }}">{{ p }}</a></li>
+      {% endfor %}
+      <li class="page-item {% if page == pages %}disabled{% endif %}"><a class="page-link" href="{{ url_for('groups', page=page+1, q=q) }}">&raquo;</a></li>
+    </ul>
+  </nav>
+  {% endif %}
+</div>
+
+<div class="modal fade" id="addGroupModal" tabindex="-1" aria-labelledby="addGroupModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('groups') }}">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="addGroupModalLabel"><i class="bi bi-plus-circle-fill me-2"></i>Agregar Nuevo Grupo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating">
+            <input type="text" name="name" id="groupNameAdd" class="form-control" placeholder="Nombre del Grupo" required>
+            <label for="groupNameAdd">Nombre del Grupo</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle-fill me-1"></i> Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% for g in items %}
+<div class="modal fade" id="editGroupModal{{ g.id }}" tabindex="-1" aria-labelledby="editGroupModalLabel{{g.id}}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('edit_group', id=g.id, q=q, page=page) }}">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title" id="editGroupModalLabel{{g.id}}"><i class="bi bi-pencil-square me-2"></i>Editar Grupo</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="form-floating">
+            <input type="text" name="name" id="groupNameEdit{{g.id}}" class="form-control" value="{{ g.name }}" required>
+            <label for="groupNameEdit{{g.id}}">Nombre del Grupo</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-save-fill me-1"></i> Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="deleteForm">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres eliminar el grupo <strong id="groupNameToDelete"></strong>?</p>
+                    <p class="text-danger small mt-3">Esta acción no se puede deshacer y puede afectar horarios existentes.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill me-1"></i> Sí, Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+    if (confirmDeleteModal) {
+        const deleteForm = confirmDeleteModal.querySelector('#deleteForm');
+        const groupNameSpan = confirmDeleteModal.querySelector('#groupNameToDelete');
+        
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const groupId = button.getAttribute('data-group-id');
+            const groupName = button.getAttribute('data-group-name');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const q = urlParams.get('q') || '';
+            const page = urlParams.get('page') || '1';
+
+            groupNameSpan.textContent = `“${groupName}”`;
+            deleteForm.action = `/groups/delete/${groupId}?q=${q}&page=${page}`;
+        });
+    }
+});
+</script>
+{% endblock %}

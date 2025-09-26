@@ -1,0 +1,161 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  {{ super() }}
+  <!-- Google Fonts: Poppins para el título -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@700;900&display=swap" rel="stylesheet">
+  <style>
+    .font-poppins {
+      font-family: 'Poppins', sans-serif;
+    }
+  </style>
+{% endblock %}
+
+{% block title %}Escritorio - Cargas Académicas{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <!-- Título Principal Modificado -->
+    <div class="text-center mb-5">
+    
+            <h1 class="h3 font-weight-bold text-gray-700 font-poppins tracking-wide">UNIVERSIDAD PEDAGÓGICA NACIONAL</h1>
+      
+       
+            <p class="h5 font-weight-bold text-gray-600 font-poppins">UNIDAD 212 TEZIUTLÁN PUEBLA</p>
+        
+    </div>
+
+    <!-- Fila de Cajas de Información (Centrada) -->
+    <div class="row justify-content-center">
+
+        <!-- Caja de Programas -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #0d6efd;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Gestión de</div>
+                            <div class="h5 mb-0 font-weight-bold">Programas</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-collection-fill h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('programs') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Caja de Docentes -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #198754;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Administrar</div>
+                            <div class="h5 mb-0 font-weight-bold">Docentes</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-people-fill h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('teachers') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Caja de Asignaturas -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #F5B027;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Catálogo de</div>
+                            <div class="h5 mb-0 font-weight-bold">Asignaturas</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-book-half h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('subjects', program_type='LIC') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Caja de Grupos -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #dc3545;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Gestión de</div>
+                            <div class="h5 mb-0 font-weight-bold">Grupos</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-person-workspace h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('groups') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+        
+        <!-- Caja de Ciclos Escolares -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #0dcaf0;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Administrar</div>
+                            <div class="h5 mb-0 font-weight-bold">Ciclos Escolares</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-calendar-range-fill h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('school_cycles') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+
+        <!-- Caja de Maestrias (Corregida) -->
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="card text-white shadow" style="background-color: #6f42c1;">
+                <div class="card-body">
+                    <div class="row no-gutters align-items-center">
+                        <div class="col">
+                            <div class="text-xs font-weight-bold text-uppercase mb-1">Registro de</div>
+                            <div class="h5 mb-0 font-weight-bold">Maestrias</div>
+                        </div>
+                        <div class="col-auto">
+                            <i class="bi bi-exclamation-triangle-fill h1 opacity-50"></i>
+                        </div>
+                    </div>
+                </div>
+                <a href="{{ url_for('modules_list') }}" class="card-footer text-white d-flex justify-content-between align-items-center">
+                    <span>Ver detalles</span>
+                    <i class="bi bi-arrow-right-circle-fill"></i>
+                </a>
+            </div>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

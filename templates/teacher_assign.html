@@ -1,0 +1,76 @@
+{% extends 'base.html' %}
+{% block title %}Asignar Docentes a {{ program }}{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Asignar Docentes a <em>{{ program }}</em></h1>
+    <a href="{{ url_for('list_teachers', pid=request.view_args.pid) }}"
+       class="btn btn-secondary">
+      ← Ver asignados
+    </a>
+  </div>
+
+  <!-- Buscador -->
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-auto">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar docente…">
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-primary">Buscar</button>
+    </div>
+  </form>
+
+  <form method="post">
+    <div class="table-responsive mb-3">
+      <table class="table table-bordered">
+        <thead>
+          <tr>
+            <th style="width:1%"><input type="checkbox" id="chkAll"></th>
+            <th>Nombre</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for t in teachers %}
+          <tr>
+            <td><input type="checkbox" name="teacher_ids" value="{{ t.id }}"></td>
+            <td>{{ t.name }}</td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="2" class="text-center text-muted">
+              No hay docentes disponibles para asignar.
+            </td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <!-- Paginación -->
+    {% if pages>1 %}
+    <nav><ul class="pagination">
+      {% for p in range(1,pages+1) %}
+      <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link"
+           href="{{ url_for('assign_teachers', pid=request.view_args.pid, page=p, q=q) }}">
+          {{ p }}
+        </a>
+      </li>
+      {% endfor %}
+    </ul></nav>
+    {% endif %}
+
+    <button class="btn btn-success">Asignar seleccionados</button>
+  </form>
+</div>
+
+<script>
+// check/uncheck all
+document.getElementById('chkAll').addEventListener('change', function(){
+  document.querySelectorAll('input[name="teacher_ids"]').forEach(chk=>{
+    chk.checked = this.checked;
+  });
+});
+</script>
+{% endblock %}

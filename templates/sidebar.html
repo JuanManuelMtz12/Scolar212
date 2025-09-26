@@ -1,0 +1,24 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-dark position-fixed"
+     style="width:240px; height:100vh; left:0; top:0;">
+  <a class="navbar-brand ms-3" href="{{ url_for('programs') }}">
+    ⚙️ Carga Académica
+  </a>
+  <ul class="navbar-nav flex-column mt-4">
+    {% if session.username %}
+      <li class="nav-item px-3 text-white mb-2">
+        Hola, {{ session.username }}
+      </li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('logout') }}">Salir</a></li>
+      <li class="nav-item"><hr class="bg-secondary"></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('programs') }}">Programas</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('teachers') }}">Docentes</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('subjects') }}">Asignaturas</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('groups') }}">Grupos</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('availability') }}">Disponibilidad</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('school_cycles') }}">Ciclo Escolar</a></li>
+    {% else %}
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('login') }}">Entrar</a></li>
+      <li class="nav-item"><a class="nav-link" href="{{ url_for('register') }}">Registro</a></li>
+    {% endif %}
+  </ul>
+</nav>

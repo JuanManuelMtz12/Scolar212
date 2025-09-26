@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+{% block title %}Docentes → {{ program.name }}{% endblock %}
+{% block content %}
+<h2>Docentes asignados a <em>{{ program.name }}</em></h2>
+<ul class="list-group mb-3">
+  {% for t in assigned %}
+  <li class="list-group-item">{{ t.name }}</li>
+  {% endfor %}
+</ul>
+<form method="post" class="row g-2 align-items-end">
+  <div class="col-md-6">
+    <label>Docente disponible</label>
+    <select name="teacher" class="form-select">
+      {% for t in unassigned %}
+      <option value="{{t.id}}">{{t.name}}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="col-md-2">
+    <button class="btn btn-success">Asignar</button>
+  </div>
+</form>
+{% endblock %}

@@ -1,0 +1,252 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block title %}Disponibilidad de Docentes{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1><i class="bi bi-person-check-fill me-2"></i>Disponibilidad de Docentes</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addAvailModal">
+      <i class="bi bi-plus-circle-fill me-1"></i> Agregar Disponibilidad
+    </button>
+  </div>
+
+  <form method="get" class="row g-2 mb-4">
+    <div class="col-md-4">
+        <div class="input-group">
+            <span class="input-group-text"><i class="bi bi-search"></i></span>
+            <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar docente o día...">
+        </div>
+    </div>
+    <div class="col-auto">
+      <button type="submit" class="btn btn-outline-secondary">Buscar</button>
+       {% if q %}
+        <a href="{{ url_for('availability') }}" class="btn btn-outline-danger" title="Limpiar búsqueda">
+            <i class="bi bi-x-lg"></i>
+        </a>
+       {% endif %}
+    </div>
+  </form>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Docente</th>
+            <th>Día</th>
+            <th class="text-center">Inicio</th>
+            <th class="text-center">Fin</th>
+            <th class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for a in rows %}
+          <tr>
+            <td><strong>{{ a.teacher }}</strong></td>
+            <td>{{ a.day }}</td>
+            <td class="text-center"><span class="badge text-bg-success">{{ '%02d:00' % a.start_hour }}</span></td>
+            <td class="text-center"><span class="badge text-bg-danger">{{ '%02d:00' % a.end_hour }}</span></td>
+            <td class="text-end">
+              <div class="btn-group" role="group">
+                <button class="btn btn-warning btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#editAvailModal{{ a.id }}"
+                        title="Editar">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-danger btn-sm"
+                        data-bs-toggle="modal"
+                        data-bs-target="#confirmDeleteModal"
+                        data-avail-id="{{ a.id }}"
+                        data-avail-desc="{{ a.teacher }} el {{ a.day }}"
+                        title="Eliminar">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted fst-italic py-3">No hay disponibilidad registrada.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  {% if pages > 1 %}
+  <nav aria-label="Paginación disponibilidad" class="mt-4">
+    <ul class="pagination justify-content-center">
+      {% for p in range(1,pages+1) %}
+      <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('availability', page=p, q=q) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+
+</div>
+
+<div class="modal fade" id="addAvailModal" tabindex="-1" aria-labelledby="addAvailModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('availability', q=q, page=page) }}">
+        <input type="hidden" name="action" value="create">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title" id="addAvailModalLabel"><i class="bi bi-plus-circle-fill me-2"></i>Nueva Disponibilidad</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 form-floating">
+            <select name="teacher_id" class="form-select" id="addTeacher" required>
+              <option value="" disabled selected>Selecciona un docente...</option>
+              {% for t in teachers %}
+              <option value="{{ t.id }}">{{ t.name }}</option>
+              {% endfor %}
+            </select>
+            <label for="addTeacher">Docente</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <select name="day" class="form-select" id="addDay" required>
+              {% for d in ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'] %}
+              <option>{{ d }}</option>
+              {% endfor %}
+            </select>
+            <label for="addDay">Día</label>
+          </div>
+          <div class="row g-2">
+            <div class="col">
+                <div class="form-floating">
+                    <input type="number" name="start_hour" class="form-control" id="addStart" min="7" max="21" placeholder="Inicio" required>
+                    <label for="addStart">Hora de Inicio (7-21)</label>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-floating">
+                    <input type="number" name="end_hour" class="form-control" id="addEnd" min="8" max="22" placeholder="Fin" required>
+                    <label for="addEnd">Hora de Fin (8-22)</label>
+                </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle-fill me-1"></i> Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% for a in rows %}
+<div class="modal fade" id="editAvailModal{{ a.id }}" tabindex="-1" aria-labelledby="editAvailModalLabel{{a.id}}" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('edit_availability', id=a.id, q=q, page=page) }}">
+        <div class="modal-header bg-warning">
+          <h5 class="modal-title" id="editAvailModalLabel{{a.id}}"><i class="bi bi-pencil-square me-2"></i>Editar Disponibilidad</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 form-floating">
+            <select name="teacher_id" class="form-select" id="editTeacher{{a.id}}" required>
+              {% for t in teachers %}
+              {# CORRECCIÓN LÓGICA: Comparamos por ID, no por nombre #}
+              <option value="{{ t.id }}" {% if t.id == a.teacher_id %}selected{% endif %}>
+                {{ t.name }}
+              </option>
+              {% endfor %}
+            </select>
+            <label for="editTeacher{{a.id}}">Docente</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <select name="day" class="form-select" id="editDay{{a.id}}" required>
+              {% for d in ['LUN','MAR','MIE','JUE','VIE','SAB','DOM'] %}
+              <option {% if d==a.day %}selected{% endif %}>{{ d }}</option>
+              {% endfor %}
+            </select>
+            <label for="editDay{{a.id}}">Día</label>
+          </div>
+          <div class="row g-2">
+            <div class="col">
+                <div class="form-floating">
+                    <input type="number" name="start_hour" class="form-control" id="editStart{{a.id}}" min="7" max="21" value="{{ a.start_hour }}" required>
+                    <label for="editStart{{a.id}}">Hora de Inicio (7-21)</label>
+                </div>
+            </div>
+            <div class="col">
+                <div class="form-floating">
+                    <input type="number" name="end_hour" class="form-control" id="editEnd{{a.id}}" min="8" max="22" value="{{ a.end_hour }}" required>
+                    <label for="editEnd{{a.id}}">Hora de Fin (8-22)</label>
+                </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-warning"><i class="bi bi-save-fill me-1"></i> Guardar Cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1" aria-labelledby="confirmDeleteLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="post" id="deleteForm">
+                <div class="modal-header bg-danger text-white">
+                    <h5 class="modal-title" id="confirmDeleteLabel"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <p>¿Estás seguro de que quieres eliminar la disponibilidad de <br><strong class="fs-5" id="availDescToDelete"></strong>?</p>
+                    <p class="text-danger small mt-3">Esta acción no se puede deshacer.</p>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-danger"><i class="bi bi-trash-fill me-1"></i> Sí, Eliminar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const confirmDeleteModal = document.getElementById('confirmDeleteModal');
+    if (confirmDeleteModal) {
+        const deleteForm = confirmDeleteModal.querySelector('#deleteForm');
+        const availDescSpan = confirmDeleteModal.querySelector('#availDescToDelete');
+        
+        confirmDeleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const availId = button.getAttribute('data-avail-id');
+            const availDesc = button.getAttribute('data-avail-desc');
+
+            const urlParams = new URLSearchParams(window.location.search);
+            const q = urlParams.get('q') || '';
+            const page = urlParams.get('page') || '1';
+
+            availDescSpan.textContent = `“${availDesc}”`;
+            // Asegúrate de que tu ruta de Flask para eliminar sea '/availability/delete/<id>' o ajústala
+            deleteForm.action = `/availability/delete/${availId}?q=${q}&page=${page}`;
+        });
+    }
+});
+</script>
+{% endblock %}

@@ -1,0 +1,25 @@
+body {
+  font-family: 'Segoe UI', sans-serif;
+}
+.navbar-brand {
+  letter-spacing: 1px;
+}
+.offcanvas .nav-link {
+  font-weight: 500;
+  color: #333;
+}
+.offcanvas .nav-link.active,
+.offcanvas .nav-link:hover {
+  background: #f0f0f0;
+}
+.table-hover tbody tr:hover {
+  background-color: #f9f9f9;
+}
+/* Ajustes de formulario flotante */
+.form-floating > .form-control,
+.form-floating > .form-select {
+  height: 3rem;
+}
+.bg-upn-blue {
+  background-color: #174EA6 !important;
+}

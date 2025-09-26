@@ -1,0 +1,196 @@
+{% extends 'base.html' %}
+{% block title %}Asignaturas{% endblock %}
+{% block content %}
+<div class="container">
+
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h1>Asignaturas</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSubjectModal">
+      + Agregar Asignatura
+    </button>
+  </div>
+
+  <!-- Buscador -->
+  <form method="get" class="row g-2 mb-3">
+    <div class="col-auto">
+      <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Buscar programa, clave o nombre">
+    </div>
+    <div class="col-auto">
+      <button class="btn btn-outline-primary">Buscar</button>
+    </div>
+  </form>
+
+  <!-- Tabla -->
+  <div class="card mb-3">
+    <div class="card-body p-0">
+      <table class="table mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Programa</th>
+            <th>Clave</th>
+            <th>Nombre</th>
+            <th>Créditos</th>
+            <th>Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for s in items %}
+          <tr>
+            <td>{{ s.prog_name }}</td>
+            <td>{{ s.clave }}</td>
+            <td>{{ s.subj_name }}</td>
+            <td>{{ s.credits or '–' }}</td>
+            <td>
+              <button class="btn btn-sm btn-warning"
+                      data-bs-toggle="modal"
+                      data-bs-target="#editSubjectModal{{ s.id }}" title="Editar">
+                      ✏️
+              </button>
+              <button class="btn btn-sm btn-danger"
+                      data-bs-toggle="modal"
+                      data-bs-target="#deleteSubjectModal{{ s.id }}" title="Borrar">
+                      🗑️
+              </button>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="5" class="text-center text-muted">No hay asignaturas.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <!-- Paginación -->
+  {% if pages>1 %}
+  <nav aria-label="Paginación asignaturas">
+    <ul class="pagination justify-content-center">
+      {% for p in range(1,pages+1) %}
+      <li class="page-item {% if p==page %}active{% endif %}">
+        <a class="page-link" href="{{ url_for('subjects', page=p, q=q) }}">{{ p }}</a>
+      </li>
+      {% endfor %}
+    </ul>
+  </nav>
+  {% endif %}
+
+</div>
+
+
+<!-- Modal Crear -->
+<div class="modal fade" id="addSubjectModal" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('subjects', q=q, page=page) }}">
+        <input type="hidden" name="action" value="create">
+        <div class="modal-header">
+          <h5 class="modal-title">Nueva Asignatura</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 form-floating">
+            <select name="program_id" class="form-select" id="addProg">
+              <option value="" disabled selected>Selecciona programa</option>
+              {% for p in programs %}
+              <option value="{{ p.id }}">{{ p.name }}</option>
+              {% endfor %}
+            </select>
+            <label for="addProg">Programa</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="text" name="clave" class="form-control" id="addClave" placeholder="Clave">
+            <label for="addClave">Clave</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="text" name="name" class="form-control" id="addName" placeholder="Nombre">
+            <label for="addName">Nombre</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="number" name="credits" class="form-control" id="addCreds" placeholder="Créditos">
+            <label for="addCreds">Créditos</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-success">Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modals por fila: Editar/Borrar -->
+{% for s in items %}
+<!-- Editar -->
+<div class="modal fade" id="editSubjectModal{{ s.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post"
+            action="{{ url_for('edit_subject', id=s.id, q=q, page=page) }}">
+        <div class="modal-header">
+          <h5 class="modal-title">Editar Asignatura</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3 form-floating">
+            <select name="program_id" class="form-select" id="editProg{{s.id}}">
+              {% for p in programs %}
+              <option value="{{ p.id }}"
+                {% if p.id==s.prog_id %}selected{% endif %}>
+                {{ p.name }}
+              </option>
+              {% endfor %}
+            </select>
+            <label for="editProg{{s.id}}">Programa</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="text" name="clave" class="form-control" id="editClave{{s.id}}"
+                   placeholder="Clave" value="{{ s.clave }}">
+            <label for="editClave{{s.id}}">Clave</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="text" name="name" class="form-control" id="editName{{s.id}}"
+                   placeholder="Nombre" value="{{ s.subj_name }}">
+            <label for="editName{{s.id}}">Nombre</label>
+          </div>
+          <div class="mb-3 form-floating">
+            <input type="number" name="credits" class="form-control" id="editCreds{{s.id}}"
+                   placeholder="Créditos" value="{{ s.credits }}">
+            <label for="editCreds{{s.id}}">Créditos</label>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-warning">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Eliminar -->
+<div class="modal fade" id="deleteSubjectModal{{ s.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <div class="modal-content">
+      <form method="post"
+            action="{{ url_for('delete_subject', id=s.id, q=q, page=page) }}">
+        <div class="modal-header">
+          <h5 class="modal-title">Eliminar Asignatura</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          ¿Eliminar <strong>{{ s.subj_name }}</strong> ({{ s.clave }})?
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endfor %}
+
+{% endblock %}

@@ -1,0 +1,45 @@
+/* Sidebar plegable */
+#sidebar {
+  width: 200px;
+  transition: width .3s ease;
+}
+#sidebar.collapsed {
+  width: 0;
+  overflow: hidden;
+}
+
+/* Ajusta el contenido cuando el sidebar está colapsado */
+#sidebar.collapsed + #content {
+  margin-left: 0;
+}
+
+/* Mantén el contenido desplazable y alineado */
+#content {
+  margin-left: 200px;
+  transition: margin-left .3s ease;
+}
+/* Aqui modifique */ 
+.container {
+  max-width: 900px;
+}
+
+
+/* Card centrado */
+.card {
+  margin-top: 1rem;
+}
+
+/* Aumenta la altura de los inputs flotantes */
+.form-floating > .form-control,
+.form-floating > .form-select {
+  height: calc(3.5rem + 2px);
+}
+
+/* Resalta enlaces de sidebar al pasar el ratón */
+#sidebar .list-group-item a {
+  text-decoration: none;
+  color: #333;
+}
+#sidebar .list-group-item a:hover {
+  background-color: #e9ecef;
+}

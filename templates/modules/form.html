@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+{% block title %}{{ module and 'Editar' or 'Nuevo' }} Módulo{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <div class="card shadow-sm mx-auto" style="max-width: 600px;">
+        <div class="card-header">
+            <h5>{{ module and 'Editar' or 'Nuevo' }} Módulo</h5>
+        </div>
+        <div class="card-body">
+            <form method="post">
+                
+                <div class="mb-3">
+                    <label for="program_id" class="form-label">Programa al que Pertenece</label>
+                    <select name="program_id" id="program_id" class="form-select" required>
+                        <option value="" disabled {% if not preselected_program_id %}selected{% endif %}>Selecciona un programa...</option>
+                        {% for program in programs %}
+                            <option value="{{ program.id }}" 
+                                    {% if preselected_program_id == program.id %}selected{% endif %}>
+                                {{ program.name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="mb-3">
+                    <label for="name" class="form-label">Nombre del Módulo</label>
+                    <input type="text" name="name" id="name" class="form-control" 
+                           value="{{ module.name if module else '' }}" required>
+                </div>
+
+                <div class="mb-3">
+                    <label for="order_num" class="form-label">Número de Orden (Opcional)</label>
+                    <input type="number" name="order_num" id="order_num" class="form-control"
+                           value="{{ '' if module.order_num is none else module.order_num }}">
+                </div>
+                
+                <div class="text-end">
+                    <!-- Botón "Cancelar" redirige a la lista de módulos -->
+                    <a href="{{ url_for('modules_list') }}" class="btn btn-secondary">Cancelar</a>
+                    
+                    <button type="submit" class="btn btn-primary">Guardar Módulo</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

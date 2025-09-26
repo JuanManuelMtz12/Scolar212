@@ -1,0 +1,48 @@
+
+{% extends 'base.html' %}
+{% block title %}Gestión de Asignaturas: Innovación Pedagógica{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Gestión de Asignaturas</h1>
+    <p class="text-muted">Aquí puedes administrar las asignaturas para la Licenciatura en Innovación Pedagógica.</p>
+
+    {% if programs %}
+        <!-- El bucle ahora solo debería encontrar un programa, pero la estructura se mantiene. -->
+        {% for program in programs %}
+        <div class="card shadow-sm mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                <strong>Asignaturas de {{ program.name }}</strong>
+                
+                <!-- Este botón te llevará a un formulario para crear nuevas asignaturas -->
+                <!-- Asegúrate de tener una ruta y función llamada 'subject_form' -->
+                <a href="{{ url_for('subject_form', pid=program.id) }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Nueva Asignatura
+                </a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {% for subject in subjects_by_program.get(program.id, []) %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        {# Se muestra la 'clave' de la asignatura en lugar del número de orden #}
+                        {% if subject.clave %}<span class="badge bg-secondary me-2">{{ subject.clave }}</span>{% endif %}
+                        {{ subject.name }}
+                    </span>
+                    <div class="btn-group">
+                        <a href="{{ url_for('subject_form', id=subject.id) }}" class="btn btn-warning btn-sm">Editar</a>
+                    </div>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted fst-italic">No hay asignaturas registradas para este programa.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    {% else %}
+        <div class="alert alert-warning mt-4">
+            No se encontró el programa "Licenciatura en Educación e Innovación Pedagógica" en la base de datos.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}
+

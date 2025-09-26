@@ -1,0 +1,47 @@
+
+{% extends 'base.html' %}
+{% block title %}Gestión de Módulos: Innovación Pedagógica{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h1>Gestión de Módulos</h1>
+    <p class="text-muted">Aquí puedes administrar los módulos para la Licenciatura en Educación e Innovación Pedagógica.</p>
+
+    {# Este bloque se muestra solo si la función de Python encontró el programa en la base de datos. #}
+    {% if programs %}
+        {% for program in programs %}
+        <div class="card shadow-sm mt-4">
+            <div class="card-header d-flex justify-content-between align-items-center bg-light">
+                <strong>Módulos de {{ program.name }}</strong>
+                
+                <!-- Este es el botón que te lleva al formulario para registrar un nuevo módulo -->
+                <a href="{{ url_for('module_form', pid=program.id) }}" class="btn btn-primary btn-sm">
+                    <i class="bi bi-plus-circle-fill me-1"></i> Nuevo Módulo
+                </a>
+            </div>
+            <ul class="list-group list-group-flush">
+                {# Se itera sobre la lista de módulos para este programa en particular #}
+                {% for module in modules_by_program.get(program.id, []) %}
+                <li class="list-group-item d-flex justify-content-between align-items-center">
+                    <span>
+                        {% if module.order_num %}<span class="badge bg-secondary me-2">Módulo {{ module.order_num }}</span>{% endif %}
+                        {{ module.name }}
+                    </span>
+                    <div class="btn-group">
+                        <a href="{{ url_for('module_form', id=module.id) }}" class="btn btn-warning btn-sm">Editar</a>
+                    </div>
+                </li>
+                {% else %}
+                <li class="list-group-item text-muted fst-italic">No hay módulos registrados para este programa.</li>
+                {% endfor %}
+            </ul>
+        </div>
+        {% endfor %}
+    {% else %}
+        {# Este mensaje se muestra si la función de Python no encontró el programa. #}
+        <div class="alert alert-warning mt-4">
+            No se encontró el programa "Licenciatura en Educación e Innovación Pedagógica" en la base de datos.
+        </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,244 @@
+{% extends 'base.html' %}
+
+{% block head %}
+  {{ super() }}
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+{% endblock %}
+
+{% block title %}Gestión de Ciclos Escolares{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+
+  <div class="d-flex justify-content-between align-items-center mb-4">
+    <h1><i class="bi bi-calendar-event-fill me-2"></i>Ciclos Escolares</h1>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addCycleModal">
+      <i class="bi bi-plus-circle-fill me-1"></i> Nuevo Ciclo Escolar
+    </button>
+  </div>
+
+  <div class="card shadow-sm">
+    <div class="card-body p-0">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th scope="col">Nombre del Ciclo</th>
+            <th scope="col">Tipo de Programa</th>
+            <th scope="col">Fecha de Inicio</th>
+            <th scope="col">Fecha de Fin</th>
+            <th scope="col" class="text-center">Activo</th>
+            <th scope="col" class="text-end">Acciones</th>
+          </tr>
+        </thead>
+        <tbody>
+        {% for cycle in cycles %}
+          <tr>
+            <td><strong>{{ cycle.name }}</strong></td>
+            <td>
+              {# --- INICIO: Lógica de visualización actualizada --- #}
+              {% if cycle.cycle_type == 'LIC' %}
+                <span class="badge bg-primary">Licenciatura</span>
+              {% elif cycle.cycle_type == 'LEIP' %}
+                <span class="badge bg-info">LEIP</span>
+              {% elif cycle.cycle_type == 'MAE-MS' %}
+                <span class="badge" style="background-color: #6f42c1;">Maestría Media Superior</span>
+              {% elif cycle.cycle_type == 'MAE-B' %}
+                <span class="badge bg-success">Maestría Básica</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ cycle.cycle_type }}</span>
+              {% endif %}
+              {# --- FIN: Lógica de visualización actualizada --- #}
+            </td>
+            <td>{{ cycle.start_date }}</td>
+            <td>{{ cycle.end_date }}</td>
+            <td class="text-center">
+              {% if cycle.is_active %}
+                <span class="badge bg-success">Sí</span>
+              {% else %}
+                <span class="badge bg-secondary">No</span>
+              {% endif %}
+            </td>
+            <td class="text-end">
+              <div class="btn-group" role="group">
+                {% if cycle.is_active %}
+                  <form action="{{ url_for('deactivate_school_cycle') }}" method="POST" class="d-inline">
+                    <input type="hidden" name="cycle_id" value="{{ cycle.id }}">
+                    <button type="submit" class="btn btn-secondary btn-sm" title="Desactivar Ciclo"><i class="bi bi-x-circle-fill"></i></button>
+                  </form>
+                {% else %}
+                  <form action="{{ url_for('activate_school_cycle') }}" method="POST" class="d-inline">
+                    <input type="hidden" name="cycle_id" value="{{ cycle.id }}">
+                    <button type="submit" class="btn btn-success btn-sm" title="Activar Ciclo"><i class="bi bi-check-circle-fill"></i></button>
+                  </form>
+                {% endif %}
+                
+                <button class="btn btn-warning btn-sm" title="Editar"
+                        data-bs-toggle="modal" data-bs-target="#editCycleModal"
+                        data-cycle-id="{{ cycle.id }}"
+                        data-cycle-name="{{ cycle.name }}"
+                        data-cycle-start="{{ cycle.start_date }}"
+                        data-cycle-end="{{ cycle.end_date }}"
+                        data-cycle-type="{{ cycle.cycle_type }}">
+                  <i class="bi bi-pencil-fill"></i>
+                </button>
+                <button class="btn btn-danger btn-sm" data-bs-toggle="modal" data-bs-target="#confirmDeleteModal"
+                        data-cycle-id="{{ cycle.id }}" data-cycle-name="{{ cycle.name }}" title="Eliminar">
+                  <i class="bi bi-trash-fill"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        {% else %}
+          <tr>
+            <td colspan="6" class="text-center text-muted fst-italic py-3">No hay ciclos escolares registrados.</td>
+          </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Agregar Ciclo -->
+<div class="modal fade" id="addCycleModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('add_school_cycle') }}">
+        <div class="modal-header bg-primary text-white">
+          <h5 class="modal-title"><i class="bi bi-plus-circle-fill me-2"></i>Agregar Nuevo Ciclo</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <div class="mb-3">
+            <label for="name" class="form-label">Nombre del Ciclo</label>
+            <input type="text" name="name" class="form-control" placeholder="Ej: 2025-2026" required>
+          </div>
+          <div class="mb-3">
+            <label for="cycle_type" class="form-label">Tipo de Programa</label>
+            <select class="form-select" name="cycle_type" required>
+              <option value="" disabled selected>Selecciona un tipo...</option>
+              {# --- INICIO: Dropdown dinámico --- #}
+              {% for p_type in program_types %}
+                <option value="{{ p_type.value }}">{{ p_type.name }}</option>
+              {% endfor %}
+              {# --- FIN: Dropdown dinámico --- #}
+            </select>
+          </div>
+          <div class="mb-3">
+            <label for="start_date" class="form-label">Fecha de Inicio</label>
+            <input type="date" name="start_date" class="form-control" required>
+          </div>
+          <div class="mb-3">
+            <label for="end_date" class="form-label">Fecha de Fin</label>
+            <input type="date" name="end_date" class="form-control" required>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-primary"><i class="bi bi-check-circle-fill me-1"></i> Guardar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Modal para Editar Ciclo -->
+<div class="modal fade" id="editCycleModal" tabindex="-1">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form method="POST" id="editCycleForm">
+                <div class="modal-header bg-warning text-dark">
+                    <h5 class="modal-title"><i class="bi bi-pencil-fill me-2"></i>Editar Ciclo Escolar</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label for="edit_name" class="form-label">Nombre del Ciclo</label>
+                        <input type="text" name="name" id="edit_name" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_cycle_type" class="form-label">Tipo de Programa</label>
+                        <select class="form-select" id="edit_cycle_type" name="cycle_type" required>
+                          {# --- INICIO: Dropdown dinámico --- #}
+                          {% for p_type in program_types %}
+                            <option value="{{ p_type.value }}">{{ p_type.name }}</option>
+                          {% endfor %}
+                          {# --- FIN: Dropdown dinámico --- #}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_start_date" class="form-label">Fecha de Inicio</label>
+                        <input type="date" name="start_date" id="edit_start_date" class="form-control" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit_end_date" class="form-label">Fecha de Fin</label>
+                        <input type="date" name="end_date" id="edit_end_date" class="form-control" required>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+                    <button type="submit" class="btn btn-warning"><i class="bi bi-check-circle-fill me-1"></i> Guardar Cambios</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Modal para Confirmar Eliminación -->
+<div class="modal fade" id="confirmDeleteModal" tabindex="-1">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form method="post" action="{{ url_for('delete_school_cycle') }}" id="deleteForm">
+        <div class="modal-header bg-danger text-white">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>Confirmar Eliminación</h5>
+          <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
+        </div>
+        <div class="modal-body">
+          <input type="hidden" name="cycle_id" id="cycleIdToDelete">
+          <p>¿Estás seguro de que deseas eliminar el ciclo escolar <strong id="cycleNameToDelete"></strong>?</p>
+          <p class="text-danger small">Esta acción no se puede deshacer.</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancelar</button>
+          <button type="submit" class="btn btn-danger">Sí, Eliminar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const deleteModal = document.getElementById('confirmDeleteModal');
+    if (deleteModal) {
+        deleteModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const cycleId = button.getAttribute('data-cycle-id');
+            const cycleName = button.getAttribute('data-cycle-name');
+            deleteModal.querySelector('#cycleIdToDelete').value = cycleId;
+            deleteModal.querySelector('#cycleNameToDelete').textContent = `"${cycleName}"`;
+        });
+    }
+
+    const editModal = document.getElementById('editCycleModal');
+    if (editModal) {
+        editModal.addEventListener('show.bs.modal', function (event) {
+            const button = event.relatedTarget;
+            const cycleId = button.getAttribute('data-cycle-id');
+            const form = editModal.querySelector('#editCycleForm');
+            
+            // El JavaScript actualiza dinámicamente la URL del formulario
+            form.action = `/school_cycles/edit/${cycleId}`;
+
+            editModal.querySelector('#edit_name').value = button.getAttribute('data-cycle-name');
+            editModal.querySelector('#edit_start_date').value = button.getAttribute('data-cycle-start');
+            editModal.querySelector('#edit_end_date').value = button.getAttribute('data-cycle-end');
+            // Se asegura de seleccionar el tipo correcto en el dropdown
+            editModal.querySelector('#edit_cycle_type').value = button.getAttribute('data-cycle-type');
+        });
+    }
+});
+</script>
+{% endblock %}

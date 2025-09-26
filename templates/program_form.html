@@ -1,0 +1,133 @@
+{% extends 'base.html' %}
+{% block title %}{{ program and 'Editar' or 'Nuevo' }} Programa{% endblock %}
+{% block content %}
+
+<div class="container mt-4">
+  <div class="card shadow-sm mx-auto" style="max-width: 800px;">
+    <div class="card-header bg-primary text-white">
+      <h5 class="mb-0">{{ program and 'Editar' or 'Nuevo' }} Programa</h5>
+    </div>
+    <div class="card-body">
+      <form method="post" class="row g-3">
+        
+        <div class="col-md-6 form-floating">
+          <input type="text" 
+                 class="form-control" 
+                 id="name" name="name" 
+                 placeholder="Nombre del Programa" 
+                 value="{{ program.name if program else '' }}"
+                 required>
+          <label for="name">Nombre del Programa</label>
+        </div>
+
+        <div class="col-md-3 form-floating">
+          <select class="form-select" id="type" name="type">
+            <option value="LIC" {% if program and program.type=='LIC' %}selected{% endif %}>
+              Licenciatura
+            </option>
+            <option value="MAE" {% if program and program.type=='MAE' %}selected{% endif %}>
+              Maestría
+            </option>
+             <option value="LEIP" {% if program and program.type=='LEIP' %}selected{% endif %}>
+              LEIP
+            </option>
+          </select>
+          <label for="type">Tipo</label>
+        </div>
+
+        <div class="col-md-3 form-floating" id="sede-wrapper" style="display: none;">
+          <select class="form-select" id="sede_id" name="sede_id">
+            <option value="">-- Sin sede --</option>
+            {# La variable 'sedes' debe ser pasada desde la ruta de Flask #}
+            {% for sede in sedes %}
+              <option value="{{ sede.id }}" {% if program and program.sede_id == sede.id %}selected{% endif %}>
+                {{ sede.name }}
+              </option>
+            {% endfor %}
+          </select>
+          <label for="sede_id">Sede</label>
+        </div>
+        
+        <div class="col-md-12 form-floating" id="especialidad-wrapper" style="display: none;">
+            <input type="text"
+                   class="form-control"
+                   id="especialidad" name="especialidad"
+                   placeholder="Especialidad"
+                   value="{{ program.especialidad if program and program.especialidad else '' }}">
+            <label for="especialidad">Especialidad</label>
+        </div>
+
+        <div class="col-md-12 form-floating">
+          <select class="form-select" id="coordinator" name="coordinator_id">
+            <option value="">– Ninguno –</option>
+            {% for t in teachers %}
+            <option value="{{t.id}}"
+              {% if program and program.coordinator_id==t.id %}selected{% endif %}>
+              {{ t.name }}
+            </option>
+            {% endfor %}
+          </select>
+          <label for="coordinator">Coordinador(a)</label>
+        </div>
+
+        <div class="col-12 text-end border-top pt-3">
+          <a href="{{ url_for('programs') }}" class="btn btn-secondary">Cancelar</a>
+          <button type="submit" class="btn btn-success">
+            <i class="bi bi-check-lg me-1"></i> Guardar Programa
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+{{ super() }}
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const typeSelect = document.getElementById('type');
+  const sedeWrapper = document.getElementById('sede-wrapper');
+  const especialidadWrapper = document.getElementById('especialidad-wrapper');
+  const nameWrapper = document.querySelector('label[for="name"]').parentElement;
+
+  function toggleConditionalFields() {
+    const selectedType = typeSelect.value;
+
+    // --- INICIO DE LA CORRECCIÓN ---
+    // Lógica para la Sede (ahora visible para todos los tipos)
+    if (selectedType === 'LIC' || selectedType === 'LEIP' || selectedType === 'MAE') {
+      sedeWrapper.style.display = 'block';
+    } else {
+      sedeWrapper.style.display = 'none';
+      sedeWrapper.querySelector('select').value = ''; 
+    }
+    
+    // Lógica para la Especialidad (visible solo para MAE)
+    if (selectedType === 'MAE') {
+        especialidadWrapper.style.display = 'block';
+    } else {
+        especialidadWrapper.style.display = 'none';
+        especialidadWrapper.querySelector('input').value = '';
+    }
+
+    // Ajuste dinámico del ancho de las columnas
+    if (selectedType === 'LIC' || selectedType === 'LEIP' || selectedType === 'MAE') {
+      nameWrapper.className = 'col-md-6 form-floating';
+      typeSelect.parentElement.className = 'col-md-3 form-floating';
+    } else {
+      nameWrapper.className = 'col-md-9 form-floating';
+      typeSelect.parentElement.className = 'col-md-3 form-floating';
+    }
+    // --- FIN DE LA CORRECCIÓN ---
+  }
+
+  // Ejecutar la función al cargar la página para establecer el estado inicial
+  toggleConditionalFields();
+
+  // Ejecutar la función cada vez que el usuario cambie el tipo de programa
+  typeSelect.addEventListener('change', toggleConditionalFields);
+});
+</script>
+{% endblock %}
